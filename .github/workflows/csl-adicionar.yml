@@ -1,0 +1,61 @@
+# Inclui estações no banco quando um pedido "CSL: adicionar ..." é aberto (pelo botão do CSL 2.0).
+# Só vale para pedidos abertos pelo dono do repositório ou por colaboradores.
+name: CSL - adicionar estação
+
+on:
+  issues:
+    types: [opened, edited, reopened]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: banco-de-dados
+  cancel-in-progress: false
+
+jobs:
+  adicionar:
+    if: >-
+      startsWith(github.event.issue.title, 'CSL: adicionar') &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Inclui no banco de dados
+        id: banco
+        env:
+          CORPO: ${{ github.event.issue.body }}
+        run: |
+          set -o pipefail
+          python3 .github/scripts/csl_adicionar.py | tee resumo.md
+
+      - name: Grava no repositório
+        env:
+          NUMERO: ${{ github.event.issue.number }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Dados/Dados-CLS-Nodeb.json
+          if git diff --cached --quiet; then echo "Nada mudou."; exit 0; fi
+          git commit -m "CSL: $(grep -o '\*\*[^*]*\*\*' resumo.md | tr -d '*' | paste -sd ', ') (pedido #$NUMERO)"
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+
+      - name: Responde e fecha o pedido
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMERO: ${{ github.event.issue.number }}
+        run: |
+          printf '\n\nO CSL 2.0 mostra a estação em poucos minutos (recarregue a página).\n' >> resumo.md
+          gh issue comment "$NUMERO" --repo "$GITHUB_REPOSITORY" --body-file resumo.md
+          gh issue close "$NUMERO" --repo "$GITHUB_REPOSITORY"
+
+      - name: Avisa se deu erro
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMERO: ${{ github.event.issue.number }}
+        run: |
+          { echo "⚠️ Não consegui incluir no banco de dados."; echo; cat resumo.md 2>/dev/null; echo; echo "Corrija o bloco json acima (Editar o pedido) que eu tento de novo."; } > erro.md
+          gh issue comment "$NUMERO" --repo "$GITHUB_REPOSITORY" --body-file erro.md
