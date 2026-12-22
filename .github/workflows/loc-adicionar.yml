@@ -1,0 +1,87 @@
+# Inclui localidades (pontas de circuito, ex.: AFN) quando um pedido "LOC: adicionar ..." é aberto (pelo hub do Auto Embratel).
+# Só vale para pedidos abertos pelo dono do repositório ou por colaboradores.
+name: LOC - adicionar localidade
+
+on:
+  issues:
+    types: [opened, edited, reopened]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: banco-de-dados
+  cancel-in-progress: false
+
+jobs:
+  adicionar:
+    if: >-
+      startsWith(github.event.issue.title, 'LOC: adicionar') &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Inclui no banco de dados
+        id: banco
+        env:
+          CORPO: ${{ github.event.issue.body }}
+        run: |
+          set -o pipefail
+          python3 .github/scripts/loc_adicionar.py | tee resumo.md
+
+      - name: Grava no repositório
+        env:
+          NUMERO: ${{ github.event.issue.number }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Dados/Dados-CLS-Nodeb.json
+          if git diff --cached --quiet; then echo "Nada mudou."; exit 0; fi
+          git commit -m "Localidades (pedido #$NUMERO)"
+          for i in 1 2 3; do
+            if git pull --rebase && git push; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            sleep 5
+          done
+          echo "Não consegui gravar no repositório depois de 3 tentativas."
+          exit 1
+
+      - name: Responde e fecha o pedido
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMERO: ${{ github.event.issue.number }}
+        run: |
+          printf '\n\nO Auto Embratel pega em até 6 horas, ou na hora em "Atualizar do GitHub agora".\n' >> resumo.md
+          gh issue comment "$NUMERO" --repo "$GITHUB_REPOSITORY" --body-file resumo.md
+          gh issue close "$NUMERO" --repo "$GITHUB_REPOSITORY"
+
+      - name: Avisa se deu erro
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMERO: ${{ github.event.issue.number }}
+          LEITURA: ${{ steps.banco.outcome }}
+        run: |
+          if [ "$LEITURA" = "success" ]; then
+            echo "⚠️ Os dados estão certos, mas não terminei de gravar ou de responder. Confira se a localidade entrou no banco; se não entrou, feche e reabra este pedido que eu tento de novo." > erro.md
+          else
+            { echo "⚠️ Não consegui incluir no banco de dados."; echo; cat resumo.md 2>/dev/null; echo; echo "Corrija o bloco json acima (Editar o pedido) que eu tento de novo."; } > erro.md
+          fi
+          gh issue comment "$NUMERO" --repo "$GITHUB_REPOSITORY" --body-file erro.md
+
+  # Pedido de quem não é dono nem colaborador: avisa em vez de ficar parado sem resposta
+  recusado:
+    if: >-
+      github.event.action == 'opened' &&
+      startsWith(github.event.issue.title, 'LOC: adicionar') &&
+      !contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Avisa que não foi incluído
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMERO: ${{ github.event.issue.number }}
+        run: |
+          gh issue comment "$NUMERO" --repo "$GITHUB_REPOSITORY" --body "⚠️ Não incluí no banco: só aceito pedidos do dono do repositório ou de colaboradores. Peça para ele abrir o pedido com estes dados ou para adicionar você como colaborador."
