@@ -1,5 +1,5 @@
 {
-  "meta": {"versao":"2.0","atualizado_em":"2026-12-21","descricao":"Banco unificado CSL (RJ/ES) + NodeB + mapa de CF","fontes":["TRATADO - Dados CSL RJ E ES.xlsx","nodeb.xlsx"],"totais":{"csl":93405,"nodeb":5958}},
+  "meta": {"versao":"2.0","atualizado_em":"2026-12-21","descricao":"Banco unificado CSL (RJ/ES) + NodeB + mapa de CF","fontes":["TRATADO - Dados CSL RJ E ES.xlsx","nodeb.xlsx"],"totais":{"csl":93406,"nodeb":5958}},
   "leia_me": "Linhas são arrays na ordem de \"campos\". Em csl, predio/municipio/bairro/nome_guerra/razao_social são índices nas \"tabelas\" (-1 = vazio). Em nodeb, cidade é índice em tabelas.cidades_nodeb. \"cf\" mapeia cidade/bairro (sem acento, maiúsculas; \"NOME|UF\" quando houver homônimos) para o código do CF; \"regioes\" traduz o código.",
   "regioes": {"NOR":"Norte ES","SUL":"Sul ES","MTS":"Metro Sul ES","MTN":"Metro Norte ES","NO2":"Norte 2","NO3":"Norte 3","SUF":"Sul Fluminense","SU2":"Sul 2","LGS":"Lagos","NO1":"Norte 1","OE1":"Oeste","BX1":"Baixada Fluminense","SEF":"Serra Fluminense","CZS":"Centro Zona Sul","NOF":"Norte Fluminense","MTP":"Metropolitana"},
   "cf": {
@@ -93645,6 +93645,7 @@
       ["ES","SMJ","0EM",4839,135,2942,"R HENRIQUE EGGERT S/N","29645-000",3539,3376],
       ["ES","SMJ","0EC",3594,135,635,"R FLORENCIO AUGUSTO BERGER 30","29645-000",3090,2498],
       ["ES","SMJ","0E9",21177,135,635,"R HENRIQUE POTRATZ 15 SL 101","29645-000",5205,17014],
+      ["ES","SMJ","0E3",15263,135,635,"AV. HERMANN ROELKE 96 CENTRO.","29645-000",11912,12607],
       ["ES","SEA","156",-1,156,1089,"AV JOAO PALACIO 300","29160-925",7405,7815],
       ["ES","SEA","157",1456,156,3097,"ROD GOVERNADOR MARIO COVAS 955","29176-015",15921,1008],
       ["ES","CIM","996",-1,30,122,"ROD ENGENHEIRO FABIANO VIVACQUA S/N","29315-004",14328,15058],
