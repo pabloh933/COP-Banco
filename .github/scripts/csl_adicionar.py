@@ -19,13 +19,17 @@ def ler_pedido(txt):
     if not m: erro("Não encontrei o bloco ```json``` com os dados da estação.")
     try: d = json.loads(m.group(1))
     except Exception as e: erro(f"JSON inválido: {e}")
-    return d if isinstance(d, list) else [d]
+    d = d if isinstance(d, list) else [d]
+    if not 1 <= len(d) <= 200: erro("Envie de 1 a 200 estações por pedido.")
+    return d
 
 def limpo(v):
     return re.sub(r"\s+", " ", str(v or "")).strip().upper()
 
 def validar(o):
+    if not isinstance(o, dict): erro("O bloco json precisa ter uma ou mais estações.")
     o = {k: limpo(v) for k, v in o.items()}
+    if any(len(v) > 200 for v in o.values()): erro("Texto muito longo (máximo 200 letras por campo).")
     if o.get("uf") not in ("RJ", "ES"): erro(f"UF inválida: {o.get('uf')!r} (use RJ ou ES).")
     for k in ("sigla_loc", "sigla_est"):
         if not re.fullmatch(r"[A-Z0-9]{1,8}", o.get(k, "")): erro(f"{k} inválida: {o.get(k)!r}")

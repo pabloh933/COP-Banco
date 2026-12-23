@@ -23,6 +23,7 @@ def ler_pedido(txt):
     except Exception as e: erro(f"JSON inválido: {e}")
     d = d if isinstance(d, list) else [d]
     if not d or not all(isinstance(o, dict) for o in d): erro("O bloco json precisa ter uma ou mais localidades.")
+    if len(d) > 200: erro("Envie até 200 localidades por pedido.")
     return d
 
 def main():
