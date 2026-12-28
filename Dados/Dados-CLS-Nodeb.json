@@ -1,5 +1,5 @@
 {
-  "meta": {"versao":"2.0","atualizado_em":"2026-12-21","descricao":"Banco unificado CSL (RJ/ES) + NodeB + mapa de CF","fontes":["TRATADO - Dados CSL RJ E ES.xlsx","nodeb.xlsx"],"totais":{"csl":93406,"nodeb":5958}},
+  "meta": {"versao":"2.0","atualizado_em":"2026-12-28","descricao":"Banco unificado CSL (RJ/ES) + NodeB + mapa de CF","fontes":["TRATADO - Dados CSL RJ E ES.xlsx","nodeb.xlsx"],"totais":{"csl":93407,"nodeb":5958}},
   "leia_me": "Linhas são arrays na ordem de \"campos\". Em csl, predio/municipio/bairro/nome_guerra/razao_social são índices nas \"tabelas\" (-1 = vazio). Em nodeb, cidade é índice em tabelas.cidades_nodeb. \"cf\" mapeia cidade/bairro (sem acento, maiúsculas; \"NOME|UF\" quando houver homônimos) para o código do CF; \"regioes\" traduz o código.",
   "regioes": {"NOR":"Norte ES","SUL":"Sul ES","MTS":"Metro Sul ES","MTN":"Metro Norte ES","NO2":"Norte 2","NO3":"Norte 3","SUF":"Sul Fluminense","SU2":"Sul 2","LGS":"Lagos","NO1":"Norte 1","OE1":"Oeste","BX1":"Baixada Fluminense","SEF":"Serra Fluminense","CZS":"Centro Zona Sul","NOF":"Norte Fluminense","MTP":"Metropolitana"},
   "cf": {
@@ -75062,6 +75062,7 @@
       ["RJ","RJO","P9F",6532,132,426,"RUA DONA MARIANA 166","22280-020",4603,4781],
       ["RJ","RJO","P9G",4801,132,295,"AVENIDA OLEGARIO MACIEL 539 POSTE/PLACA - SITE ERA RJ0096S","22621-200",3539,3376],
       ["RJ","CPS","0WM",17852,32,635,"RUA TENENTE CORONEL CARDOSO 498","28010-801",13996,14743],
+      ["RJ","CPS","CL",4801,32,2336,"RUA CARLOS DE LACERDA, 438/442","",3539,3376],
       ["RJ","NRI","1H6",547,104,1758,"ESTRADA FRANCISCO DA CRUZ NUNES 3676","24310-340",377,176],
       ["RJ","NIU","0ZD",16155,106,2359,"RUA ERNESTINA 49","26398-670",4603,4781],
       ["RJ","RJO","FJT",12616,132,295,"AVENIDA DAS AMERICAS 4485","22640-903",126,10851],
